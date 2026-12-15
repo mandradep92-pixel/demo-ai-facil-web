@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Oportunidad por distrito · AI Fácil</title>
+  <style>
+    :root {
+      --ink: #172b27; --muted: #536660; --paper: #f4f7f3; --card: #fff;
+      --line: #dce5df; --green: #146b4d; --green-soft: #e4f3ea;
+      --red: #a52a27; --red-soft: #fff0ed; --yellow: #805700; --yellow-soft: #fff5d9;
+      --shadow: 0 12px 32px rgb(27 55 43 / 7%);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 38px 0 30px; }
+    .eyebrow { margin: 0 0 8px; color: var(--green); font-size: .76rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { max-width: 800px; margin: 0; font-size: clamp(2rem, 5vw, 3.35rem); line-height: 1.08; letter-spacing: -.045em; }
+    .intro { max-width: 680px; margin: 14px 0 0; color: var(--muted); font-size: 1.06rem; }
+    .section { margin-top: 34px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
+    .hint { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card, .panel { border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+    .card { min-height: 136px; padding: 20px; }
+    .card-label { margin: 0; color: var(--muted); font-size: .91rem; font-weight: 650; }
+    .card-value { margin: 10px 0 0; font-size: clamp(1.8rem, 4vw, 2.35rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .card-note { margin: 8px 0 0; color: var(--muted); font-size: .82rem; }
+    .bars { display: grid; gap: 12px; padding: 20px; }
+    .bar-row { display: grid; grid-template-columns: minmax(125px, 190px) 1fr minmax(68px, auto); align-items: center; gap: 12px; }
+    .bar-name { overflow: hidden; color: var(--ink); font-size: .9rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { height: 15px; overflow: hidden; border-radius: 999px; background: #f1d6d2; }
+    .bar-fill { height: 100%; min-width: 3px; border-radius: inherit; background: linear-gradient(90deg, #bd5149, #a52a27); }
+    .bar-value { color: var(--muted); font-size: .84rem; font-variant-numeric: tabular-nums; text-align: right; }
+    .empty-chart { padding: 25px; color: var(--muted); text-align: center; }
+    .filter-wrap { display: flex; align-items: center; gap: 9px; }
+    label { color: var(--muted); font-size: .88rem; font-weight: 650; }
+    select { min-height: 42px; padding: 8px 34px 8px 12px; border: 1px solid #aebeb5; border-radius: 9px; background: #fff; color: var(--ink); font: inherit; }
+    select:focus-visible, a:focus-visible { outline: 3px solid #297b5d; outline-offset: 2px; }
+    .table-panel { overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 13px 15px; border-bottom: 1px solid var(--line); }
+    th { background: #f7faf7; color: #40534c; font-size: .76rem; letter-spacing: .035em; text-transform: uppercase; white-space: nowrap; }
+    td { font-size: .9rem; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f7faf7; }
+    .numeric { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .district-cell { min-width: 150px; font-weight: 650; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; font-size: .78rem; font-weight: 750; white-space: nowrap; }
+    .badge.red { background: var(--red-soft); color: #86201e; }
+    .badge.yellow { background: var(--yellow-soft); color: #704b00; }
+    .badge.green { background: var(--green-soft); color: #145c3e; }
+    .table-foot { padding: 11px 15px; border-top: 1px solid var(--line); color: var(--muted); font-size: .83rem; }
+    footer { margin-top: 30px; padding: 20px 0 4px; border-top: 1px solid var(--line); color: var(--muted); font-size: .87rem; }
+    footer p { margin: 5px 0; }
+    footer strong { color: var(--ink); }
+    .message { margin-top: 24px; padding: 15px 17px; border: 1px solid #e4c078; border-radius: 12px; background: #fff8e7; color: #624600; }
+    .message.error { border-color: #e3aaa6; background: var(--red-soft); color: #782421; }
+    .message[hidden] { display: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 700px) {
+      .page { width: min(100% - 28px, 540px); padding-top: 27px; }
+      .section { margin-top: 27px; }
+      .cards { grid-template-columns: 1fr; gap: 10px; }
+      .card { min-height: 0; padding: 16px 18px; }
+      .card-value { margin-top: 6px; font-size: 1.9rem; }
+      .card-note { margin-top: 4px; }
+      .section-heading { align-items: start; flex-direction: column; }
+      .bar-row { grid-template-columns: minmax(90px, 120px) 1fr 58px; gap: 8px; }
+      .bars { padding: 15px 12px; gap: 13px; }
+      .bar-name { font-size: .82rem; }
+      .bar-value { font-size: .76rem; }
+      .bar-track { height: 13px; }
+      .filter-wrap { width: 100%; }
+      select { flex: 1; }
+      .table-scroll { overflow: visible; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+      tbody { display: grid; gap: 10px; padding: 10px; }
+      tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+      tbody tr:hover { background: #fff; }
+      td { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border: 0 !important; font-size: .83rem; text-align: right; }
+      td::before { content: attr(data-label); color: var(--muted); font-size: .75rem; text-align: left; }
+      .district-cell { grid-column: 1 / -1; min-width: 0; font-size: .98rem; }
+      .district-cell::before { color: var(--green); font-weight: 750; }
+      .numeric { white-space: normal; }
+      .badge { font-size: .7rem; }
+      .table-foot { padding: 10px 12px; }
+    }
+    @media (max-width: 370px) {
+      .page { width: calc(100% - 24px); }
+      .bar-row { grid-template-columns: minmax(78px, 100px) 1fr 53px; gap: 7px; }
+      .bar-name { font-size: .76rem; }
+      .bar-value { font-size: .72rem; }
+      tbody { padding: 8px; }
+      tbody tr { padding: 9px; }
+    }
+  </style>
+  <script src="config.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <p class="eyebrow">AI Fácil · Lima Metropolitana y Callao</p>
+      <h1>¿Dónde está el público potencial de AI Fácil?</h1>
+      <p class="intro">Explora el público potencial por distrito y encuentra dónde hay más oportunidad para llegar a nuevos clientes.</p>
+    </header>
+
+    <div id="status" class="message" role="status" aria-live="polite">Cargando información de los distritos…</div>
+
+    <section class="section" aria-labelledby="metrics-title">
+      <div class="section-heading"><div><h2 id="metrics-title">La oportunidad en cifras</h2><p class="hint">Totales de los distritos incluidos en la vista.</p></div></div>
+      <div class="cards">
+        <article class="card"><p class="card-label">Público potencial total</p><p id="total-potential" class="card-value">—</p><p class="card-note">Personas estimadas de 15 años a más</p></article>
+        <article class="card"><p class="card-label">Clientes totales</p><p id="total-clients" class="card-value">—</p><p class="card-note">Clientes sintéticos de AI Fácil</p></article>
+        <article class="card"><p class="card-label">Distritos con oportunidad</p><p id="red-districts" class="card-value">—</p><p class="card-note">Semáforo rojo · tercil 1</p></article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="chart-title">
+      <div class="section-heading"><div><h2 id="chart-title">10 distritos con más público potencial</h2><p class="hint">Solo distritos en semáforo rojo, ordenados por público potencial.</p></div></div>
+      <div id="chart" class="panel bars" aria-label="Gráfico de barras de público potencial por distrito"></div>
+    </section>
+
+    <section class="section" aria-labelledby="table-title">
+      <div class="section-heading">
+        <div><h2 id="table-title">Detalle por distrito</h2><p class="hint">Ordenado desde la menor penetración.</p></div>
+        <div class="filter-wrap"><label for="province-filter">Provincia</label><select id="province-filter"><option value="Todas">Todas</option><option value="Lima">Lima</option><option value="Callao">Callao</option></select></div>
+      </div>
+      <div class="panel table-panel">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Distrito</th><th>Provincia</th><th class="numeric">Público potencial</th><th class="numeric">Clientes</th><th class="numeric">Penetración / 10 mil</th><th>Semáforo</th></tr></thead>
+            <tbody id="district-rows"></tbody>
+          </table>
+        </div>
+        <div id="row-count" class="table-foot">Esperando datos…</div>
+      </div>
+    </section>
+
+    <footer>
+      <p><strong>Fuente:</strong> Censos Nacionales de Población y Vivienda 2025, INEI.</p>
+      <p>Los clientes son sintéticos y corresponden a datos de demostración de AI Fácil.</p>
+      <p><strong>Supuesto:</strong> público potencial = población de 15 años a más × porcentaje de hogares con internet fijo.</p>
+    </footer>
+  </main>
+  <script>
+    // Formato numérico en español y escape para texto procedente de la vista.
+    const numberFormat = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 0 });
+    const decimalFormat = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 2 });
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const numeric = (value) => Number(value ?? 0);
+    const labelFor = (tercil) => ({1: ['🔴', 'Oportunidad', 'red'], 2: ['🟡', 'Por reforzar', 'yellow'], 3: ['🟢', 'Cubierto', 'green']})[Number(tercil)] || ['⚪', 'Sin clasificar', ''];
+    const status = document.getElementById('status');
+    let districts = [];
+
+    // Dibuja cada barra con elementos HTML y ancho CSS calculado desde la vista.
+    function renderChart(rows) {
+      const chart = document.getElementById('chart');
+      const reds = rows.filter((row) => Number(row.tercil) === 1)
+        .sort((a, b) => numeric(b.publico_potencial) - numeric(a.publico_potencial)).slice(0, 10);
+      if (!reds.length) {
+        chart.innerHTML = '<p class="empty-chart">No hay distritos de semáforo rojo en los datos recibidos.</p>';
+        return;
+      }
+      const max = Math.max(...reds.map((row) => numeric(row.publico_potencial)), 1);
+      chart.innerHTML = reds.map((row) => `<div class="bar-row"><span class="bar-name" title="${escapeHtml(row.distrito)}">${escapeHtml(row.distrito)}</span><div class="bar-track" aria-label="${numberFormat.format(numeric(row.publico_potencial))} personas"><div class="bar-fill" style="width:${Math.max(0, numeric(row.publico_potencial) / max * 100)}%"></div></div><span class="bar-value">${numberFormat.format(numeric(row.publico_potencial))}</span></div>`).join('');
+    }
+
+    // Presenta todos los distritos; en celular cada fila se convierte en una tarjeta legible.
+    function renderTable() {
+      const province = document.getElementById('province-filter').value;
+      const rows = districts.filter((row) => province === 'Todas' || row.provincia === province)
+        .sort((a, b) => numeric(a.penetracion_x10mil) - numeric(b.penetracion_x10mil));
+      document.getElementById('district-rows').innerHTML = rows.map((row) => {
+        const [icon, label, color] = labelFor(row.tercil);
+        return `<tr><td class="district-cell" data-label="Distrito">${escapeHtml(row.distrito)}</td><td data-label="Provincia">${escapeHtml(row.provincia)}</td><td class="numeric" data-label="Público potencial">${numberFormat.format(numeric(row.publico_potencial))}</td><td class="numeric" data-label="Clientes">${numberFormat.format(numeric(row.clientes))}</td><td class="numeric" data-label="Penetración / 10 mil">${decimalFormat.format(numeric(row.penetracion_x10mil))}</td><td data-label="Semáforo"><span class="badge ${color}">${icon} ${label}</span></td></tr>`;
+      }).join('');
+      document.getElementById('row-count').textContent = `${rows.length} ${rows.length === 1 ? 'distrito' : 'distritos'}`;
+    }
+
+    // Consulta la vista de Supabase usando la URL y la clave publicable de config.js.
+    async function loadData() {
+      try {
+        if (typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_KEY === 'undefined' || !SUPABASE_URL || !SUPABASE_KEY) {
+          throw new Error('No se encontró la configuración de Supabase. Revisa config.js.');
+        }
+        const endpoint = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/oportunidad_distrito?select=*`;
+        const response = await fetch(endpoint, {headers: {apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`}});
+        if (!response.ok) throw new Error(`Supabase respondió con estado ${response.status}. Revisa la conexión y los permisos de la vista.`);
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error('La respuesta de Supabase no tiene el formato esperado.');
+        districts = data;
+        document.getElementById('total-potential').textContent = numberFormat.format(data.reduce((sum, row) => sum + numeric(row.publico_potencial), 0));
+        document.getElementById('total-clients').textContent = numberFormat.format(data.reduce((sum, row) => sum + numeric(row.clientes), 0));
+        document.getElementById('red-districts').textContent = numberFormat.format(data.filter((row) => Number(row.tercil) === 1).length);
+        renderChart(data);
+        renderTable();
+        status.hidden = true;
+        document.getElementById('province-filter').addEventListener('change', renderTable);
+      } catch (error) {
+        status.classList.add('error');
+        status.textContent = `No se pudieron cargar los datos. ${error.message || 'Comprueba la conexión e inténtalo de nuevo.'}`;
+        document.getElementById('chart').innerHTML = '<p class="empty-chart">El gráfico estará disponible cuando se recupere la conexión.</p>';
+        document.getElementById('row-count').textContent = 'No hay datos disponibles.';
+      }
+    }
+    loadData();
+  </script>
+</body>
+</html>
